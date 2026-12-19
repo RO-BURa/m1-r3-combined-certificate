@@ -1,0 +1,9 @@
+Copyright (c) 2026 RO-BURa
+
+This work is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/
+
+Third-party files included unchanged, also under CC BY 4.0:
+  - sharp.json and the routines in anchored_rows.py are by King Tat Wong,
+    "The measurable chromatic number of three-dimensional Euclidean space is at least eight",
+    arXiv:2612.19123, Zenodo doi:10.5281/zenodo.24761764 (code there is also offered under the MIT license).

@@ -1,0 +1,14 @@
+Part (W): lattice windows certificate cert_m3_twoscale.json
+  window 1: 43 points, 192 unit pairs, 1856041 independent sets, mu = 0.0000000056  (21s)
+  window 2: 38 points, 168 unit pairs, 143051 independent sets, mu = 0.0000000052  (22s)
+  window 3: 44 points, 204 unit pairs, 924153 independent sets, mu = 0.0000000189  (32s)
+  window 4: 43 points, 144 unit pairs, 5442940 independent sets, mu = 0.0169857865  (67s)
+  congruence classes: 2428 labels OK;  cuts: 8
+Part (A): anchored certificate sharp.json
+  18 rows (78067 legal masks, all nonnegative) and 1 shell block(s) valid;  sum theta_i B_i = 0.5998858556  (70s)
+Kernel: 138 sinc terms, 485 Bessel products;  K(0) = 10.2520850194,  beta = 95.220866888, kappa = -1.453e-03, gamma = -0.023126641
+  tail: for t >= T = 5551.1, |K(t) + kappa cos t| <= 0.017686 < -|kappa| - gamma = 0.021673
+  kernel inequality K(t) >= gamma verified on [0, 5551.1] with 24020 evaluations (minimum about -0.023123736 at t = 35.88137)  (79s)
+Q(x) = q2 x^2 + q1 x - mu:  q2 = 10.2752116602, q1 = -1.3352033263, mu = 0.0169858163
+RESULT: every measurable set in R^3 avoiding unit distances has upper density <= 0.141617055   (verified; total time 79s)
+        This is smaller than 1/7, so the measurable chromatic number of R^3 is at least 8.
