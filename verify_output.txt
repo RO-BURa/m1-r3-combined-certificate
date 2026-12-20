@@ -1,0 +1,10 @@
+Part (W): lattice windows certificate empty_windows.json
+  congruence classes: 0 labels OK;  cuts: 0
+Part (A): anchored certificate anchored_shells.json
+  18 rows (78067 legal masks, all nonnegative) and 1 shell block(s) valid;  sum theta_i B_i = 0.1299638509  (23s)
+Kernel: 190 sinc terms, 6286 Bessel products;  K(0) = 0.9940161755,  beta = -0.024251838, kappa = 1.549e-03, gamma = -0.006024842
+  tail: for t >= T = 3552.7, |K(t) + kappa cos t| <= 0.003705 < -|kappa| - gamma = 0.004476
+  kernel inequality K(t) >= gamma verified on [0, 3552.7] with 37242 evaluations (minimum about -0.006022843 at t = 92.42515)  (299s)
+Q(x) = q2 x^2 + q1 x - mu:  q2 = 1.0000410170, q1 = -0.1359886924, mu = 0.0000000000
+RESULT: every measurable set in R^3 avoiding unit distances has upper density <= 0.135983115   (verified; total time 299s)
+        This is smaller than 1/7, so the measurable chromatic number of R^3 is at least 8.

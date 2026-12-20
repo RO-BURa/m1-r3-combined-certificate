@@ -5,7 +5,7 @@ semidefiniteness by shifting tau (diagonal of every mode), b0 and W_l by EPS; th
 The finite rows of SHARP.json are kept with weights from the solution (theta), the block gets weight 1."""
 import sys, json, pickle, math, numpy as np
 from fractions import Fraction as Q
-sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__)))); import anchored_rows as AR
+sys.path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..")); import anchored_rows as AR
 sol = pickle.load(open(sys.argv[1], "rb")); sharp = AR.load(sys.argv[2]); out = sys.argv[3]
 EPS = float(sys.argv[4]) if len(sys.argv) > 4 else 1e-6
 S = 10**14; n = len(sol["R"]); k = sol["k"]

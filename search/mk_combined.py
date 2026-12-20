@@ -2,7 +2,7 @@
 import sys, json, math, hashlib, numpy as np
 from fractions import Fraction as Fr
 from scipy.special import spherical_jn
-sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__)))); import anchored_rows as AR
+sys.path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..")); import anchored_rows as AR
 wc, an, beta, kappa, out = sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[4]), sys.argv[5]
 margin = float(sys.argv[6]) if len(sys.argv) > 6 else 2e-6
 S = 10**12

@@ -1,14 +1,15 @@
-# m₁(ℝ³) ≤ 0.138556779 — 격자 창 인증서 + 다시 최적화한 앵커 구면 블록
+# m₁(ℝ³) ≤ 0.135983115 — 14차 Bernstein 앵커 구면 블록
 
-주장: 단위거리를 피하는 ℝ³의 가측집합의 상밀도는 **0.138556779 이하**. 따라서 χ_m(ℝ³) ≥ 8.
-상태: 기계 검증된 인증서 (검증기 1개 + 일부는 Wong의 원래 검증기로도 확인, 아래 참조). 수학자 검토는 받지 않음.
-작성일 2026-12-19/20 (KST). 계산과 문서 작성에 AI Assistant를 사용함.
+주장: 단위거리를 피하는 ℝ³의 가측집합의 상밀도는 **0.135983115 이하**. 따라서 χ_m(ℝ³) ≥ 8.
+상태: 기계 검증된 인증서 (검증기 1개). 수학자 검토는 받지 않음.
+작성일 2026-12-20 (KST). 계산과 문서 작성에 AI Assistant를 사용함.
 
-*English summary.* Same framework as m1-r3-combined-certificate (my lattice-window certificate plus K. T. Wong's
-finite rows and anchored-shell block, arXiv:2612.19123), but the anchored-shell block is no longer Wong's: it is
-re-optimised by a semidefinite program on top of the fixed window kernel, with 21 shell radii instead of 11, together with
-the identity F′(1) = 0. Every hypothesis of Wong's Proposition 5.5 for the new block is checked in exact arithmetic by
-Wong's own routines (`anchored_rows.py`). `python3 verify_combined.py combined.json` checks everything.
+*English summary.* Same verifier and certificate format as m1-r3-combined-certificate. The proof uses K. T. Wong's
+finite rows (arXiv:2612.19123) with new weights, one anchored-shell block in the format of Wong's Proposition 5.5, and the
+identity F′(1) = 0. The block has 21 shell radii and Bernstein degree 14 (Wong: 11 radii, degree 3); bridges W_ℓ are used for
+1 ≤ ℓ ≤ 24. Every hypothesis of Proposition 5.5 for the new block is checked in exact arithmetic by Wong's own routines
+(`anchored_rows.py`, unchanged; it accepts degree ≤ 14 and bridges ℓ ≤ 64). The lattice windows are not used here
+(the windows certificate is empty). `python3 verify_combined.py combined.json` checks everything.
 
 ## 단계별 결과
 
@@ -17,26 +18,31 @@ Wong's own routines (`anchored_rows.py`). `python3 verify_combined.py combined.j
 | 0.141722637 | 내 이전 저장소 (격자 창) | 이전 검증기 |
 | 0.141822 | Wong, arXiv:2612.19123 Theorem 1.2 | Wong 검증기 |
 | 0.141617055 | 두 인증서를 그대로 합침 (m1-r3-combined-certificate) | verify_combined.py |
-| 0.139624 (= 17453/125000) | Wong 형식 그대로, 구면 블록만 SDP로 다시 풂 (반지름 11개, F′(1)=0 없이, 창 없이) | **Wong의 원래 검증기 `verify_chi8_rational.py`** |
-| 0.139546567 | 위 + F′(1)=0 | verify_combined.py |
-| 0.139243269 | 창 커널 + 반지름 11개 새 블록 | verify_combined.py |
-| 0.138940658 | 반지름 16개 블록, 창 없이 | verify_combined.py |
-| 0.138692339 | 창 커널 + 반지름 16개 블록 | verify_combined.py |
-| **0.138556779** | 창 커널 + 반지름 21개 블록 | verify_combined.py (이 묶음) |
+| 0.138556779 | 창 커널 + 반지름 21개, 3차 블록 (m1-r3-combined-v2) | verify_combined.py |
+| 0.137272715 | 창 없이, 반지름 11개, **14차** 블록 | verify_combined.py |
+| 0.136415592 | 창 없이, 반지름 16개, 14차 블록 | verify_combined.py |
+| **0.135983115** | 창 없이, 반지름 21개, 14차 블록 (이 묶음) | verify_combined.py |
 
-이득의 대부분은 창이 아니라 **구면 블록을 다시 최적화한 데서** 나왔다. 같은 반지름 11개, F′(1)=0 없이도
-Wong 자신의 검증기가 0.139624를 통과시킨다. 반지름을 늘리면 더 내려간다(11 → 16 → 21개: 0.1392 → 0.1387 → 0.13856).
-ℓ ≤ 12까지 베셀 다리를 늘리는 것과 후보 유한 행 445개 추가는 거의 효과가 없었다.
+## 무엇이 달라졌나
+
+Wong의 블록에는 "중심점과 두 구면 점이 모두 집합에 들어갈 확률 ≤ 두 구면 점이 들어갈 확률 F(d)" 조건
+(인증서의 `upper` 행렬 H)이 Bernstein 다항식으로 들어간다. 이 조건을 각도마다 정확히 거는 원문제(primal)를 따로 풀어 보니,
+블록의 이득은 거의 전부 이 조건에서 나오고, 다항식 차수를 3에서 올리면 값이 크게 내려갔다
+(반지름 11개, 부동소수: 차수 3 → 0.1374, 8 → 0.1356, 14 → 0.1351). 그래서 차수를 Wong 검사 루틴이 허용하는 최대치 14로 올렸다.
+다른 Boolean 행렬(F, X, Y)은 원문제에서 효과가 없어 0으로 두었다.
+
+원문제에서 시도했지만 효과가 거의 없었던 것: 두 점을 고정하는 4점 블록(두 점 거리 0.54/0.98/1.04, 이득 0.0001 남짓),
+반지름 1.5~2.3의 큰 껍질, 점 11개 이하의 무작위 단위거리 배치. 창 커널은 14차에서 탐색이 불안정했고 이득도 0.0003 정도라 뺐다.
 
 ## 검증
 
-필요: Python 3, numpy, python-flint. 약 2–3분.
+필요: Python 3, numpy, python-flint. 약 5분.
 
 ```
 python3 verify_combined.py combined.json
 ```
 
-마지막 줄: `RESULT: ... upper density <= 0.138556779`.
+마지막 줄: `RESULT: ... upper density <= 0.135983115`. 실행 결과는 `verify_output.txt`.
 
 ## 파일
 
@@ -45,24 +51,19 @@ python3 verify_combined.py combined.json
 | `verify_combined.py` | 검증기 (m1-r3-combined-certificate와 같음) |
 | `anchored_rows.py` | Wong의 행·블록 검사 루틴 (원본 그대로, CC BY 4.0) |
 | `combined.json` | 가중치, β, κ, γ, 두 인증서의 SHA-256 |
-| `cert_m3_twoscale.json` | 격자 창 인증서 (내 이전 저장소 m1-r3-below-one-seventh, 커밋 f5f47e2) |
-| `anchored_shells.json` | Wong의 유한 행 18개(가중치 변경)와 새 구면 블록(반지름 21개). Wong 인증서와 같은 형식 |
-| `search/` | 블록을 찾은 코드 (증명에는 쓰이지 않음): `shell_sdp.py` (cvxpy + Clarabel SDP), `round_block.py` (유리수 반올림 + 정확 검사), `mk_combined.py`, `mk_kernel.py`, `comps.py`, `wprof.py` |
+| `empty_windows.json` | 빈 격자 창 인증서 (창을 쓰지 않음) |
+| `anchored_shells.json` | Wong의 유한 행 18개(가중치 변경)와 새 구면 블록(반지름 21개, 14차). Wong 인증서와 같은 형식 |
+| `search/` | 블록을 찾은 코드 (증명에는 쓰이지 않음). `shell_sdp2.py` (쌍대 SDP, `BDEG=14 NOFXY=1`), `round_block.py`, `mk_combined.py`, 원문제 실험 `primal3.py`(각도 격자), `primal4.py`(두 점 블록), `primal5.py`(Bernstein 차수별) |
 
-## 새 블록을 만드는 방법
-
-Wong의 Proposition 5.5의 자료 전부(단위 현 행렬 T, 역할과 공급, τ, Bernstein 행렬 H, V, F, X, Y, 접선 자료 b₀·z, 다리 W_ℓ)를
-변수로 두고, (C1)·(C2)를 ℓ ≤ 24에서 양의 준정부호 조건으로, 24 < ℓ ≤ 1024는 대각 우세, 그 너머는 Wong과 같은 꼬리 조건으로,
-(C3)를 선형 조건으로 넣는다. 고정된 창 커널 K_W(t)에 Wong의 유한 행(가중치 변수)과 블록의 반경 함수, −β sinc t − κ cos t 를 더한
-커널이 주파수 격자 위에서 g 이상이 되도록 하고(절단 평면으로 격자 추가), 목표 밀도 δ*에서 Q(δ*)를 최대화한다.
-결과를 10¹⁴ 분모로 반올림하고 τ, b₀, W_ℓ 에 10⁻⁶ 여유를 준 뒤 Wong의 정확 검사로 확인한다.
+재현: `BDEG=14 NOFXY=1 G1=0.1 G2=1 G3=5 python3 shell_sdp2.py none comps_sharp.json 0.135 out.pkl 24 <반지름 21개>`,
+그다음 `round_block.py out.pkl sharp.json anchored.json 1e-6`, `mk_combined.py empty_windows.json anchored.json β κ combined.json`.
+반지름: 1/8 147/1000 1/5 67/250 321/1000 19/50 413/1000 47/100 27/50 3/5 333/500 731/1000 4/5 417/500 9/10 49/50 521/500 117/100 6/5 13/10 7/5. 절단 평면 반복 3회째 해를 썼다.
 
 ## 한계와 주의
 
-- 수학자 검토 없음. 검증기는 하나다. 창 없이 F′(1)=0도 없는 0.139624 인증서만 Wong의 원래 검증기로 따로 확인했다.
-- 블록의 타당성은 Wong의 Proposition 5.5와 그 검사 루틴에 기댄다. Wong의 Lean 형식화는 그의 인증서에 대한 것이고, 이 새 블록은 형식화되지 않았다.
-- Wong 자신의 탐색이 0.1418에 머문 이유는 확인하지 못했다. 같은 조건(반지름 11개)에서 더 낮은 값이 정확 검사를 통과한다는 것만 확인했다.
-- 몬테카를로 점검: 새 블록 부등식이 실제 단위거리 회피 집합(FCC 격자 위 반지름 0.49 공, 이웃 거리 2)에서 성립함 (여유 0.0033 ± 0.0005).
+- 수학자 검토 없음. 검증기는 하나다.
+- 블록의 타당성은 Wong의 Proposition 5.5와 그 검사 루틴에 기댄다. 차수 14는 루틴이 허용하는 범위지만, Wong 자신의 인증서는 차수 3이고 Lean 형식화도 그 인증서에 대한 것이다.
+- 원문제 계산(부동소수, 각도마다 정확한 조건)으로 보면 반지름 21개에서 0.132 근처이고, 이 방식의 끝은 0.13 언저리로 보인다. 1/8 = 0.125에는 다른 생각이 필요하다.
 
 ## 인용
 

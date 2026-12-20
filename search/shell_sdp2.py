@@ -54,7 +54,10 @@ log("radii %d, unit-chord pairs %d, triangles %d, roles %d" % (n, int(chord.sum(
 # --- variables ---
 Tm = cp.Variable((n, n), symmetric=True); tau = cp.Variable(n); b0 = cp.Variable(); z = cp.Variable(n)
 H = [cp.Variable((n, n), symmetric=True, nonneg=True) for _ in range(k + 1)]; V = [cp.Variable((n, n), symmetric=True, nonneg=True) for _ in range(k + 1)]
-F = [cp.Variable((n, n), nonneg=True) for _ in range(k + 1)]; X = [cp.Variable((n, n), nonneg=True) for _ in range(k + 1)]; Y = [cp.Variable((n, n), nonneg=True) for _ in range(k + 1)]
+if os.environ.get("NOFXY"):
+    F = [cp.Constant(np.zeros((n, n))) for _ in range(k + 1)]; X = [cp.Constant(np.zeros((n, n))) for _ in range(k + 1)]; Y = [cp.Constant(np.zeros((n, n))) for _ in range(k + 1)]
+else:
+    F = [cp.Variable((n, n), nonneg=True) for _ in range(k + 1)]; X = [cp.Variable((n, n), nonneg=True) for _ in range(k + 1)]; Y = [cp.Variable((n, n), nonneg=True) for _ in range(k + 1)]
 LW = [l for l in range(1, LMAXW + 1)]
 Wm = {l: cp.Variable((n + 1, n + 1), PSD=True) for l in LW}
 rw = cp.Variable(len(roles)); sup = cp.Variable((len(tris), 3), nonneg=True)
@@ -139,7 +142,7 @@ dense = tg
 SNd = sinc(dense); COd = np.cos(dense)
 def row_mat(ts): return np.array([rowprof(c, ts) for c in rows]).T
 loc0 = (np.where((KW[1:-1] <= KW[:-2]) & (KW[1:-1] <= KW[2:]))[0] + 1) if not NOWIN else np.array([], dtype=int)
-want = np.concatenate([np.arange(0.01, 40, 0.06), np.arange(40, 400, 0.4), np.arange(400, 3000, 2.0)])
+want = np.concatenate([np.arange(0.01, 40, float(os.environ.get('G1', '0.06'))), np.arange(40, 400, float(os.environ.get('G2', '0.4'))), np.arange(400, 3000, float(os.environ.get('G3', '2.0')))])
 pts = np.unique(np.concatenate([loc0, np.searchsorted(dense, want).clip(0, len(dense) - 1)]))
 lam = cp.Variable(); g_expr = -lam if NOWIN else g
 linabs = cp.Variable(n); kapabs = cp.Variable(); thT1 = np.array([sum(abs(float(Fr(cc))) / math.sqrt(float(Fr(d))) for d, cc in c["fixed"].items()) for c in rows])

@@ -1,9 +1,9 @@
 {
  "format": "m1r3-combined-v1",
- "windows_cert": "cert_m3_twoscale.json",
- "windows_sha256": "5670a94ed52311f27546b392a7913bb4cb96865ac282d30b3ecac7939e991352",
+ "windows_cert": "empty_windows.json",
+ "windows_sha256": "da954d33b24e46f80314f1b669b3becb6c7e5d6c4c19e70545c05a654166e436",
  "anchored_cert": "anchored_shells.json",
- "anchored_sha256": "69e833bb16da6573fbe700a2eccc2776b287bf3db4ca473e6ee50b634fa14305",
+ "anchored_sha256": "7f862b4e02850907191ffc0b6e42c3dc9d5842212e9b046b4abb68bd7d19b3f7",
  "scale": 1000000000000,
  "row_weights": [
   1000000000000,
@@ -28,7 +28,7 @@
  "block_weights": [
   1000000000000
  ],
- "beta": -4865927307238,
- "kappa": 83756732905,
- "gamma": -164695612179
+ "beta": -24251838363,
+ "kappa": 1548736481,
+ "gamma": -6024841524
 }
