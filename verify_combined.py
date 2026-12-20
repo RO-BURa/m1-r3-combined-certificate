@@ -3,7 +3,7 @@
 verify_combined.py -- rigorous check of an upper bound for m_1(R^3) that combines two independent families of inequalities:
 
   (W) lattice windows with congruence classes, hypermetric cuts, F(1) = 0 and F'(1) = 0
-      (the author's earlier repository github.com/RO-BURa/m1-r3-below-one-seventh, certificate cert_m3_twoscale.json);
+      (RO-BURa, github.com/RO-BURa/m1-r3-below-one-seventh, certificate cert_m3_twoscale.json);
   (A) finite Boolean rows and an anchored-shell block (K. T. Wong, arXiv:2612.19123, certificate certs/sharp.json).
 
 Usage:   verify_combined.py combined.json          (the two certificates named in combined.json must sit next to it)
@@ -11,7 +11,7 @@ Usage:   verify_combined.py combined.json          (the two certificates named i
 Common setting.  Let S be a measurable, unit-avoiding, L Z^3-periodic set of density delta > 0, f = 1_S on the torus,
 and for every dual vector m let nu_m = |f^(m)|^2 >= 0 (Parseval: sum_m nu_m = delta, nu_0 = delta^2).  Put t_m = 2 pi |m| / L.
 Both certificates are statements about the same numbers nu_m (periodic sets suffice for m_1, see Lemma 2.1 of Wong and the
-note in m1-r3-below-one-seventh):
+note of RO-BURa):
 
   (W) gives, after steps (1)-(3) of verify_m3.py (window maxima mu_w, congruence classes, cuts),
           G1' delta + sum_d C'(d) F(d) <= sum_w mu_w,     F(d) = sum_m nu_m sinc(t_m d);
@@ -66,7 +66,7 @@ def sha256(path):
 
 
 # ----------------------------------------------------------------------------------------------------------------
-# Part (W): steps (1)-(3) of verify_m3.py (the author's earlier repository), unchanged in substance.
+# Part (W): steps (1)-(3) of verify_m3.py (RO-BURa), unchanged in substance.
 # ----------------------------------------------------------------------------------------------------------------
 def windows_part(path):
     cert = json.load(open(path)); N = int(cert["scale"]); need(N > 0, "bad scale")
