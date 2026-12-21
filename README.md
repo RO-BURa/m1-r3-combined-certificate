@@ -17,11 +17,11 @@ checks everything in exact rational / ball arithmetic.
 |---|---|---|
 | 0.141722637 | 내 이전 저장소 (격자 창) | 이전 검증기 |
 | 0.141822 | Wong, arXiv:2612.19123 Theorem 1.2 | Wong 검증기 |
-| 0.141617055 | 두 인증서를 그대로 합침 (m1-r3-combined-certificate) | verify_combined.py |
-| 0.138556779 | 창 커널 + 반지름 21개, 3차 블록 (m1-r3-combined-v2) | verify_combined.py |
-| 0.135983115 | 창 없이, 반지름 21개, 14차 블록 (m1-r3-combined-v3) | verify_combined.py |
-| 0.135761317 | 이 방식, 반지름 11개, 차수 32 | verify_v4.py |
-| 0.134527528 | 이 방식, 반지름 21개, 차수 32, 반복 1회 | verify_v4.py |
+| 0.141617055 | 두 인증서를 그대로 합침 (06c9190) | verify_combined.py |
+| 0.138556779 | 창 커널 + 반지름 21개, 3차 블록 (8eb3a13) | verify_combined.py |
+| 0.135983115 | 창 없이, 반지름 21개, 14차 블록 (01affc5) | verify_combined.py |
+| 0.135761317 | 이 방식, 반지름 11개, 차수 32 | verify_v4.py (인증서 미포함) |
+| 0.134527528 | 이 방식, 반지름 21개, 차수 32, 반복 1회 | verify_v4.py (인증서 미포함) |
 | **0.134048857** | 이 방식, 반지름 21개, 차수 32, 반복 2회 (이 묶음) | verify_v4.py |
 
 ## 무엇이 달라졌나
