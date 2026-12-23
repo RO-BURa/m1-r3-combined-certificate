@@ -1,7 +1,7 @@
-system: 92062 constraints, 21 radii, 3141 point evaluations (7s)
-band bounds checked (54s)
-multipliers: 2148 eq, 89807 le, 65 psd (all PSD, exact) (55s)
-identity: G_delta = 0.999999599577, C0 = -0.1340259979, residual bound 2.804e-06;  kernel: 803 sinc, 8327 products, const 1.091518e-02, cos -8.507783e-03
-  tail: t >= 6938.9 handled (2.128e-03 < 2.427e-03)
-  kernel g(t) >= -eta verified on [0, 6938.9], 48774 evaluations (min of K about -0.010917013 at t = 130.5380) (687s)
-RESULT: every measurable set in R^3 avoiding unit distances has upper density <= 0.134048857   (verified; 687s)
+system: 116432 constraints, 21 radii, 3141 point evaluations (89s)
+band bounds checked (151s)
+multipliers: 11789 eq, 104150 le, 451 psd (all PSD, exact) (182s)
+identity: G_delta = 0.999999934867, C0 = -0.1305017331, residual bound 1.095e-06;  kernel: 803 sinc, 9641 products, const 8.887892e-03, cos -6.370789e-03
+  tail: t >= 6938.9 handled (2.489e-03 < 2.527e-03)
+  kernel g(t) >= -eta verified on [0, 6938.9], 137222 evaluations (min of K about -0.008888803 at t = 206.2092) (2298s)
+RESULT: every measurable set in R^3 avoiding unit distances has upper density <= 0.130512838   (verified; 2298s)

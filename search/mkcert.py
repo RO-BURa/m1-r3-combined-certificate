@@ -30,5 +30,5 @@ def rat(Z):
 psd = {}
 for ci, Z in m["psd"]:
     psd[str(ci)] = [rat(Zm) for Zm in Z] if isinstance(Z, list) else rat(Z)
-doc = dict(format="m1r3-v4-lagrange", scale=S, R=m["R"], K=m["K"], L=m["L"], SPH=m.get("SPH", ""), DLO=m.get("DLO", "3/25"), rows_cert="sharp.json", eta=int(eta * S), eq=eqo, le=leo, psd=psd)
+doc = dict(format="m1r3-v4-lagrange", scale=S, R=m["R"], K=m["K"], L=m["L"], SOS=m.get("SOS", 0), SOSALL=m.get("SOSALL", "0"), SOSTYPES=m.get("SOSTYPES", ""), JBRIDGE=m.get("JBRIDGE", "0"), SOSLO=m.get("SOSLO", 0), LB=m.get("LB", 0), SOSSEL=m.get("SOSSEL"), SPH=m.get("SPH", ""), DLO=m.get("DLO", "3/25"), rows_cert="sharp.json", eta=int(eta * S), eq=eqo, le=leo, psd=psd)
 json.dump(doc, open(out, "w")); print("written", out, len(eqo), len(leo), len(psd))

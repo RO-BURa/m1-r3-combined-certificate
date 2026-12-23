@@ -6,7 +6,7 @@ For any measurable unit-distance-avoiding set of density delta >= DLO (normalise
 constraint of the system holds.  With multipliers y_eq (free), y_le >= 0 and Z >= 0 (checked exactly),
     C0 + sum_v G_v x_v + int g dmu <= 0,
 so  delta <= ( -C0 + sum_{v != delta} |G_v| B_v + eta ) / G_delta  whenever g(t) >= -eta for all t > 0 (mu has mass <= 1)
-and |x_v| <= B_v.  Bounds used: |phi| <= 1, |M_l[ij]| <= 1, 0 <= s <= 1, |e_b| <= rho_b."""
+and |x_v| <= B_v.  Bounds used: |phi| <= 1, |M_l[ij]| <= 1, 0 <= s <= 1, |e_b| <= rho_b, |J_l[ij]| <= 1 (|j_l| <= 1, mu has mass <= 1)."""
 import sys, os, json, math, time
 from fractions import Fraction as Fr
 from multiprocessing import Pool
@@ -21,7 +21,7 @@ def main(path):
     R = doc["R"]; K = doc["K"]; L = doc["L"]
     BE.set_L(L); need(BE.BANDS[0][0] == L + 1, "bands must start right after L")
     rows = BE.wong_rows(os.path.join(HERE, doc["rows_cert"]))      # Wong's exact row checks
-    Sys = BE.System(R, K=K, L=L, rows=rows, rho_bands=BE.rho_float); C = Sys.build()
+    Sys = BE.System(R, K=K, L=L, rows=rows, rho_bands=BE.rho_float, sos=int(doc.get("SOS", 0)), sosall=str(doc.get("SOSALL", "0")) == "1", sostypes=doc.get("SOSTYPES") or None, jbridge=str(doc.get("JBRIDGE", "0")) == "1", soslo=int(doc.get("SOSLO", 0)), lb=int(doc.get("LB", 0)), sossel=doc.get("SOSSEL")); C = Sys.build()
     for spec in [x for x in doc.get("SPH", "").split(",") if x]:
         p0_, K_ = map(int, spec.split(":")); Sys.sphere(p0_, K_, Fr(doc["DLO"]))
     need(Fr(doc.get("DLO", "3/25")) <= Fr(1, 8), "DLO")
@@ -111,9 +111,10 @@ def main(path):
     ser = lambda x: (x.mid().str(80, radius=False), x.rad().str(5, radius=False))
     payload = dict(sincs=[(ser(q), ser(c)) for _, _, q, c in sl], prods=[(l, str(a), str(b), ser(c)) for l, _, _, _, a, b, c in pl],
                    kappa=ser(kappa), gamma=ser(gamma))
-    nproc = max(1, min(4, os.cpu_count() or 1)); cuts = [0.0] + [T * k / nproc for k in range(1, nproc)] + [T]
+    nproc = max(1, min(4, os.cpu_count() or 1)); cuts = sorted(set([0.0] + [min(T, 2.0 * k) for k in range(1, 201)] + [400.0 + (T - 400.0) * k / 40 for k in range(1, 41)])); cuts = [c for c in cuts if c <= T]
+    if cuts[-1] < T: cuts.append(T)
     with Pool(nproc, initializer=_init2, initargs=(payload,)) as pool:
-        res = pool.map(KC._cover, [(cuts[k], cuts[k + 1]) for k in range(nproc)])
+        res = pool.map(KC._cover, [(cuts[k], cuts[k + 1]) for k in range(len(cuts) - 1)], chunksize=1)
     vmin, tmin = min((r[1], r[2]) for r in res)
     print("  kernel g(t) >= -eta verified on [0, %.1f], %d evaluations (min of K about %.9f at t = %.4f) (%.0fs)" % (T, sum(r[0] for r in res), vmin, tmin, time.time() - T0), flush=True)
     B = (-BE.A(C0) + resid + BE.A(eta)) / Gd
