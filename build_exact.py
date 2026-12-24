@@ -83,7 +83,7 @@ def addto(d, k, v):
 
 class System:
     def __init__(self, R, K=14, L=24, rows=None, dgrid=Fr(1, 250), dmax=Fr(5, 2), rho_bands=None, sos=0, sosall=False, sostypes=None, jbridge=False, soslo=0, lb=0, sossel=None):
-        self.sel = {k: set(map(tuple, v)) for k, v in (sossel or {}).items() if k != 'bands'}; self.fineb = (sossel or {}).get('bands'); self.lb = lb; self.soslo = soslo; self.jbridge = jbridge; self.sos = sos; self.sosall = sosall
+        self.sel = {k: set(map(tuple, v)) for k, v in (sossel or {}).items() if k not in ('bands', 'hi', 'rr')}; self.fineb = (sossel or {}).get('bands'); self.hi = (sossel or {}).get('hi'); self.rr = set(map(tuple, (sossel or {})['rr'])) if 'rr' in (sossel or {}) else None; self.lb = lb; self.soslo = soslo; self.jbridge = jbridge; self.sos = sos; self.sosall = sosall
         self.sostypes = set(sostypes.split(',')) if sostypes else ({'U', 'Lo', 'Si', 'Sj', 'V'} if sosall else ({'U'} if sos else set()))
         set_L(L, self.fineb); self.R = [Fr(r) for r in R]; self.n = len(self.R); self.K = K; self.L = L
         self.cons = []; self.npoint = 0; self.points = []   # (i, j, c)
@@ -91,6 +91,12 @@ class System:
         self.rows = rows or []; self.dgrid = dgrid; self.dmax = dmax; self.irr = []
     def has(self, typ, i, j):
         return typ in self.sostypes and (typ not in self.sel or (min(i, j), max(i, j)) in self.sel[typ])
+    def deg(self, typ, i, j, base):
+        """SOS degree of the block of type typ on pair (i, j): hi['D'] for pairs listed in hi[typ], else base"""
+        if self.hi and [min(i, j), max(i, j)] in [list(p) for p in self.hi.get(typ, [])]: return int(self.hi['D'])
+        return base
+    def degs(self, base):
+        return sorted(set([base] + ([int(self.hi['D'])] if self.hi else [])))
     def M(self, l, i, j): return ('M', l, min(i, j), max(i, j))
     def phi(self, d2, sgn=1):
         """phi at distance sqrt(d2) (d2 > 0): delta + mu[sinc]"""
@@ -142,6 +148,7 @@ class System:
                 for kk in range(j, n):
                     a, b, cc = R[i], R[j], R[kk]
                     if a + b <= cc or a + cc <= b or b + cc <= a: continue
+                    if self.rr is not None and (i, j, kk) not in self.rr: continue   # only the listed re-rooting triples
                     e1 = self.point(i, j, ang(a, b, cc)); e2 = self.point(i, kk, ang(a, cc, b)); e3 = self.point(j, kk, ang(b, cc, a))
                     for e in (e2, e3):
                         t = dict(e1)
@@ -171,33 +178,37 @@ class System:
         for b in range(len(BANDS)):
             for i in range(n): C.append(('le', {('s', b, i): -1}, {}, Fr(0), ('s>=0', b, i)))
         if self.sos or self.jbridge:   # J[l,i,j] = int j_l(r_i t) j_l(r_j t) dmu (|J| <= 1 since |j_l| <= 1 and mu has mass <= 1); index n = radius 1
-            extJ = R + [Fr(1)]; nJ = n + 1 if self.jbridge else n; lJ = max(self.lb if self.lb else L, self.sos) if self.jbridge else self.sos
+            extJ = R + [Fr(1)]; nJ = n + 1 if self.jbridge else n; lJ = max(self.lb if self.lb else L, max(self.degs(self.sos)) if self.sos else 0) if self.jbridge else max(self.degs(self.sos))
             lall = (self.lb if self.lb else L) if self.jbridge else -1
             for l in range(lJ + 1):
                 for i in range(nJ):
                     for j in range(i, nJ):
-                        if l > lall and not (i < n and j < n and self.has('U', i, j) and l <= self.sos) and not (self.jbridge and l <= K): continue
+                        if l > lall and not (i < n and j < n and self.has('U', i, j) and l <= self.deg('U', i, j, self.sos)) and not (self.jbridge and l <= K): continue
                         C.append(('eq', {('J', l, i, j): 1}, {('jj', l, min(extJ[i], extJ[j]), max(extJ[i], extJ[j])): -1}, Fr(0), ('J', l, i, j)))
-        if self.sos:   # U by moment matrices: int (phi(d(c)) - m(c)) w(c) dc >= 0 for every polynomial w >= 0 on [-1, 1], deg w <= sos
-            D = self.sos; assert D <= L and D % 2 == 0
-            for fam, (h, shift) in enumerate([(D // 2, False), (D // 2 - 1, True)]):
-                om = sos_moments(h, shift)
-                for i in range(n):
-                    for j in range(i, n):
-                        if not self.has('U', i, j) and not any(self.has(x, i, j) for x in ('Lo', 'Si', 'Sj', 'V') if not (x == 'Lo' and self.soslo)): continue
-                        ent = {}
-                        for a in range(h + 1):
-                            for b in range(h + 1):
-                                w = om[(min(a, b), max(a, b))]; t = {}; mu = {}
-                                addto(t, ('dl',), w[0])
-                                for l in range(len(w)):
-                                    if w[l]:
-                                        addto(t, self.M(l, i, j), -(2 * l + 1) * w[l])
-                                        addto(t, ('J', l, i, j), (2 * l + 1) * w[l])
-                                ent[(a, b)] = (t, mu, Fr(0))
-                        if self.has('U', i, j): C.append(('psd', ent, h + 1, None, ('sosU', fam, i, j)))
-                        if True:
-                            for nm in [x for x in ('Lo', 'Si', 'Sj', 'V') if self.has(x, i, j) and not (x == 'Sj' and i == j) and not (x == 'Lo' and self.soslo)]:
+        if self.sos:   # U by moment matrices: int (phi(d(c)) - m(c)) w(c) dc >= 0 for every polynomial w >= 0 on [-1, 1], deg w <= sos (per pair: hi)
+            NMS = ('Lo', 'Si', 'Sj', 'V')
+            for D in self.degs(self.sos):
+                assert D <= L and D % 2 == 0
+                for fam, (h, shift) in enumerate([(D // 2, False), (D // 2 - 1, True)]):
+                    om = sos_moments(h, shift)
+                    for i in range(n):
+                        for j in range(i, n):
+                            uOK = self.has('U', i, j) and self.deg('U', i, j, self.sos) == D
+                            nms = [x for x in NMS if self.has(x, i, j) and not (x == 'Sj' and i == j) and not (x == 'Lo' and self.soslo) and self.deg(x, i, j, self.sos) == D]
+                            if not uOK and not nms: continue
+                            if uOK:
+                                ent = {}
+                                for a in range(h + 1):
+                                    for b in range(h + 1):
+                                        w = om[(min(a, b), max(a, b))]; t = {}; mu = {}
+                                        addto(t, ('dl',), w[0])
+                                        for l in range(len(w)):
+                                            if w[l]:
+                                                addto(t, self.M(l, i, j), -(2 * l + 1) * w[l])
+                                                addto(t, ('J', l, i, j), (2 * l + 1) * w[l])
+                                        ent[(a, b)] = (t, mu, Fr(0))
+                                C.append(('psd', ent, h + 1, None, ('sosU', fam, i, j)))
+                            for nm in nms:
                                 ent = {}
                                 for a in range(h + 1):
                                     for b in range(h + 1):
@@ -212,21 +223,22 @@ class System:
                                             t = dict(mm); addto(t, ('phiR', i), -w[0]); addto(t, ('phiR', j), -w[0]); cst = w[0]
                                         ent[(a, b)] = (t, {}, cst)
                                 C.append(('psd', ent, h + 1, None, ('sos' + nm, fam, i, j)))
-        if self.soslo:   # Lo with its own degree: int m w >= 0 for w >= 0 on [-1, 1], deg w <= soslo
-            D = self.soslo; assert D <= L and D % 2 == 0
-            for fam, (h, shift) in enumerate([(D // 2, False), (D // 2 - 1, True)]):
-                om = sos_moments(h, shift)
-                for i in range(n):
-                    for j in range(i, n):
-                        if not self.has('Lo', i, j): continue
-                        ent = {}
-                        for a in range(h + 1):
-                            for b in range(h + 1):
-                                w = om[(min(a, b), max(a, b))]; t = {}
-                                for l in range(len(w)):
-                                    if w[l]: t[self.M(l, i, j)] = (2 * l + 1) * w[l]
-                                ent[(a, b)] = (t, {}, Fr(0))
-                        C.append(('psd', ent, h + 1, None, ('sosLo', fam, i, j)))
+        if self.soslo:   # Lo with its own degree: int m w >= 0 for w >= 0 on [-1, 1], deg w <= soslo (per pair: hi)
+            for D in self.degs(self.soslo):
+                assert D <= L and D % 2 == 0
+                for fam, (h, shift) in enumerate([(D // 2, False), (D // 2 - 1, True)]):
+                    om = sos_moments(h, shift)
+                    for i in range(n):
+                        for j in range(i, n):
+                            if not self.has('Lo', i, j) or self.deg('Lo', i, j, self.soslo) != D: continue
+                            ent = {}
+                            for a in range(h + 1):
+                                for b in range(h + 1):
+                                    w = om[(min(a, b), max(a, b))]; t = {}
+                                    for l in range(len(w)):
+                                        if w[l]: t[self.M(l, i, j)] = (2 * l + 1) * w[l]
+                                    ent[(a, b)] = (t, {}, Fr(0))
+                            C.append(('psd', ent, h + 1, None, ('sosLo', fam, i, j)))
         # PSD modes
         for l in range(L + 1):
             ent = {}

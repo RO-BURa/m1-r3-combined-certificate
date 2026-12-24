@@ -19,7 +19,7 @@ def need(c, m):
 def main(path):
     doc = json.load(open(path)); S = int(doc["scale"])
     R = doc["R"]; K = doc["K"]; L = doc["L"]
-    BE.set_L(L); need(BE.BANDS[0][0] == L + 1, "bands must start right after L")
+    BE.set_L(L, (doc.get("SOSSEL") or {}).get("bands")); need(BE.BANDS[0][0] == L + 1, "bands must start right after L")
     rows = BE.wong_rows(os.path.join(HERE, doc["rows_cert"]))      # Wong's exact row checks
     Sys = BE.System(R, K=K, L=L, rows=rows, rho_bands=BE.rho_float, sos=int(doc.get("SOS", 0)), sosall=str(doc.get("SOSALL", "0")) == "1", sostypes=doc.get("SOSTYPES") or None, jbridge=str(doc.get("JBRIDGE", "0")) == "1", soslo=int(doc.get("SOSLO", 0)), lb=int(doc.get("LB", 0)), sossel=doc.get("SOSSEL")); C = Sys.build()
     for spec in [x for x in doc.get("SPH", "").split(",") if x]:
